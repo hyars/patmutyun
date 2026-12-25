@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ԵՐԿՐՈՐԴ ԱՇԽԱՐՀԱՄԱՐՏԸ — Պատմական դարաշրջան</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts supporting Armenian script cleanly -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@300;400;500;600;700&family=Noto+Serif+Armenian:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        archival: {
+                            dark: '#1a1614',
+                            surface: '#26201c',
+                            surfaceLight: '#312924',
+                            cream: '#f4ede2',
+                            creamMuted: '#c8bfb0',
+                            gold: '#c9a25f',
+                            goldLight: '#dfc28c',
+                            crimson: '#8b2e2e',
+                            crimsonLight: '#b34242',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif Armenian"', 'Georgia', 'serif'],
+                        sans: ['"Noto Sans Armenian"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Base archival styling */
+        :root {
+            --bg-dark: #1a1614;
+            --bg-surface: #26201c;
+            --text-cream: #f4ede2;
+            --accent-gold: #c9a25f;
+            --accent-crimson: #8b2e2e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-cream);
+            font-family: 'Noto Sans Armenian', sans-serif;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle archival paper grain overlay */
+        .paper-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Vignette depth effect */
+        .archival-vignette {
+            background: radial-gradient(circle at center, rgba(38, 32, 28, 0.25) 0%, rgba(20, 16, 14, 0.85) 100%);
+        }
+
+        /* Vintage corner frame accents */
+        .corner-frame {
+            position: relative;
+        }
+        .corner-frame::before,
+        .corner-frame::after,
+        .corner-inner::before,
+        .corner-inner::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: rgba(201, 162, 95, 0.45);
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+        .corner-frame::before {
+            top: 0;
+            left: 0;
+            border-top: 2px solid rgba(201, 162, 95, 0.55);
+            border-left: 2px solid rgba(201, 162, 95, 0.55);
+        }
+        .corner-frame::after {
+            top: 0;
+            right: 0;
+            border-top: 2px solid rgba(201, 162, 95, 0.55);
+            border-right: 2px solid rgba(201, 162, 95, 0.55);
+        }
+        .corner-inner::before {
+            bottom: 0;
+            left: 0;
+            border-bottom: 2px solid rgba(201, 162, 95, 0.55);
+            border-left: 2px solid rgba(201, 162, 95, 0.55);
+        }
+        .corner-inner::after {
+            bottom: 0;
+            right: 0;
+            border-bottom: 2px solid rgba(201, 162, 95, 0.55);
+            border-right: 2px solid rgba(201, 162, 95, 0.55);
+        }
+
+        /* Decorative divider */
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(201, 162, 95, 0.7), transparent);
+        }
+        .gold-divider-left {
+            height: 1px;
+            background: linear-gradient(90deg, rgba(201, 162, 95, 0.8), transparent);
+        }
+
+        /* Slide transition states */
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(18px) scale(0.99);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.55s;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201, 162, 95, 0.35) transparent;
+        }
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        /* Custom scrollbar for smaller viewports */
+        .slide::-webkit-scrollbar {
+            width: 5px;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background-color: rgba(201, 162, 95, 0.35);
+            border-radius: 999px;
+        }
+
+        /* Overview drawer transition */
+        #overview-drawer {
+            transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #overview-drawer.hidden-drawer {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Bar animation for Slide 5 */
+        .bar-fill {
+            width: 0%;
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .slide.active .bar-fill[data-width] {
+            width: attr(data-width);
+        }
+
+        /* Subtle card hover glow */
+        .archival-card {
+            background: linear-gradient(145deg, rgba(38, 32, 28, 0.92), rgba(26, 22, 20, 0.95));
+            border: 1px solid rgba(201, 162, 95, 0.22);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .archival-card:hover {
+            border-color: rgba(201, 162, 95, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+        }
+    </style>
+</head>
+<body class="bg-archival-dark text-archival-cream select-none">
+
+    <!-- Subtle grain and vignette layers -->
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="fixed inset-0 archival-vignette pointer-events-none z-0" aria-hidden="true"></div>
+
+    <!-- Top minimal header bar -->
+    <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-8 py-3 pointer-events-none">
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <span class="w-2 h-2 rounded-full bg-archival-gold shadow-[0_0_8px_rgba(201,162,95,0.7)]"></span>
+            <span class="font-serif text-xs sm:text-sm tracking-[0.18em] text-archival-gold/90 uppercase">Պատմական դարաշրջան</span>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btn-overview" type="button" title="Բոլոր սլայդները (G)"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-archival-surface/80 hover:bg-archival-surfaceLight border border-archival-gold/30 hover:border-archival-gold/70 text-archival-cream text-xs sm:text-sm backdrop-blur-sm transition-all cursor-pointer">
+                <svg class="w-4 h-4 text-archival-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span class="hidden sm:inline">Դիտել բոլորը</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 16:9 Presentation Stage -->
+    <main class="relative z-10 w-full h-full flex items-center justify-center p-3 sm:p-6 md:p-8 pt-14 pb-20">
+        <div id="stage" class="relative w-full max-w-6xl h-full max-h-[680px] rounded-xl bg-archival-surface/65 border border-archival-gold/25 shadow-[0_25px_80px_rgba(0,0,0,0.65)] backdrop-blur-sm overflow-hidden corner-frame">
+            <div class="corner-inner absolute inset-0 pointer-events-none z-20"></div>
+
+            <!-- ==================== SLIDE 1: TITLE SLIDE ==================== -->
+            <section class="slide active flex flex-col items-center justify-center text-center px-6 sm:px-12 py-10" data-index="0" data-title="Գլխավոր էջ">
+                <!-- Background ornamental compass/globe SVG -->
+                <svg class="absolute w-72 h-72 sm:w-[440px] sm:h-[440px] text-archival-gold opacity-[0.06] pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.8">
+                    <circle cx="100" cy="100" r="88" stroke-dasharray="4 4"/>
+                    <circle cx="100" cy="100" r="68"/>
+                    <line x1="100" y1="6" x2="100" y2="194"/>
+                    <line x1="6" y1="100" x2="194" y2="100"/>
+                    <polygon points="100,18 112,88 182,100 112,112 100,182 88,112 18,100 88,88" stroke-width="0.6"/>
+                </svg>
+
+                <div class="relative z-10 max-w-4xl">
+                    <!-- Eyebrow tag -->
+                    <div class="inline-flex items-center gap-3 px-4 py-1.5 mb-6 sm:mb-8 rounded-full border border-archival-gold/40 bg-archival-dark/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-archival-crimson"></span>
+                        <span class="font-serif text-sm sm:text-base tracking-[0.2em] text-archival-gold uppercase">Պատմական դարաշրջան</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-archival-crimson"></span>
+                    </div>
+
+                    <!-- Main Title -->
+                    <h1 class="font-serif font-black text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-wide leading-tight text-archival-cream drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)]">
+                        ԵՐԿՐՈՐԴ<br />
+                        <span class="text-archival-gold">ԱՇԽԱՐՀԱՄԱՐՏԸ</span>
+                    </h1>
+
+                    <div class="gold-divider w-48 sm:w-72 mx-auto my-7 sm:my-9"></div>
+
+                    <!-- Era badge -->
+                    <div class="inline-flex items-center gap-4 font-serif text-lg sm:text-2xl tracking-[0.25em] text-archival-creamMuted/90">
+                        <span>1939</span>
+                        <span class="w-8 h-[1px] bg-archival-crimsonLight"></span>
+                        <span>1945</span>
+                    </div>
+
+                    <div class="mt-10">
+                        <button type="button" onclick="goToSlide(1)"
+                            class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-lg bg-archival-gold/15 hover:bg-archival-gold/25 border border-archival-gold/50 text-archival-goldLight font-serif text-sm sm:text-base tracking-wider transition-all cursor-pointer">
+                            <span>Սկսել</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M13 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 2: ՊԱՏԵՐԱԶՄԸ ՍԿՍՈՂՆԵՐԸ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-12 py-8 sm:py-10" data-index="1" data-title="ՊԱՏԵՐԱԶՄԸ ՍԿՍՈՂՆԵՐԸ">
+                <div class="mb-6 sm:mb-8 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-crimsonLight uppercase">Առանցքի առաջնորդները</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-4xl text-archival-gold mt-1.5 tracking-wide">ՊԱՏԵՐԱԶՄԸ ՍԿՍՈՂՆԵՐԸ</h2>
+                    <div class="gold-divider w-40 mx-auto mt-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-7 max-w-5xl w-full mx-auto">
+                    <!-- Benito Mussolini -->
+                    <article class="archival-card rounded-xl p-6 flex flex-col items-center text-center group">
+                        <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-archival-gold/60 bg-archival-dark mb-5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] overflow-hidden ring-2 ring-archival-gold/15 ring-offset-2 ring-offset-archival-surface">
+                            <img src="mussolini.webp" alt="Բենիտո Մուսոլինի"
+                                class="w-full h-full object-cover object-top sepia-[0.35] contrast-110 brightness-95 group-hover:sepia-[0.15] group-hover:scale-105 transition-all duration-500"
+                                onerror="this.onerror=null; this.src='https://placehold.co/300x300/26201c/c9a25f?text=%D4%B2%D5%84';" />
+                            <div class="absolute inset-0 rounded-full shadow-[inset_0_0_24px_rgba(20,16,14,0.55)] pointer-events-none"></div>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-archival-creamMuted/70 mb-1">Իտալիա</span>
+                        <h3 class="font-serif font-bold text-lg sm:text-xl text-archival-cream">Բենիտո Մուսոլինի</h3>
+                        <div class="gold-divider w-16 my-3"></div>
+                        <span class="text-xs text-archival-gold/80 font-serif tracking-wider">Հռոմ</span>
+                    </article>
+
+                    <!-- Adolf Hitler -->
+                    <article class="archival-card rounded-xl p-6 flex flex-col items-center text-center border-archival-crimson/45 group">
+                        <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-archival-crimsonLight/75 bg-archival-dark mb-5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] overflow-hidden ring-2 ring-archival-crimson/25 ring-offset-2 ring-offset-archival-surface">
+                            <img src="hitler.webp" alt="Ադոլֆ Հիտլեր"
+                                class="w-full h-full object-cover object-top sepia-[0.35] contrast-110 brightness-95 group-hover:sepia-[0.15] group-hover:scale-105 transition-all duration-500"
+                                onerror="this.onerror=null; this.src='https://placehold.co/300x300/26201c/b34242?text=%D4%B1%D5%80';" />
+                            <div class="absolute inset-0 rounded-full shadow-[inset_0_0_24px_rgba(20,16,14,0.55)] pointer-events-none"></div>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-archival-creamMuted/70 mb-1">Գերմանիա</span>
+                        <h3 class="font-serif font-bold text-lg sm:text-xl text-archival-cream">Ադոլֆ Հիտլեր</h3>
+                        <div class="gold-divider w-16 my-3"></div>
+                        <span class="text-xs text-archival-crimsonLight font-serif tracking-wider">Բեռլին</span>
+                    </article>
+
+                    <!-- Emperor Hirohito -->
+                    <article class="archival-card rounded-xl p-6 flex flex-col items-center text-center group">
+                        <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-archival-gold/60 bg-archival-dark mb-5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] overflow-hidden ring-2 ring-archival-gold/15 ring-offset-2 ring-offset-archival-surface">
+                            <img src="hirohito.webp" alt="Հիրոհիտո կայսրը"
+                                class="w-full h-full object-cover object-top sepia-[0.35] contrast-110 brightness-95 group-hover:sepia-[0.15] group-hover:scale-105 transition-all duration-500"
+                                onerror="this.onerror=null; this.src='https://placehold.co/300x300/26201c/c9a25f?text=%D5%80%D4%BF';" />
+                            <div class="absolute inset-0 rounded-full shadow-[inset_0_0_24px_rgba(20,16,14,0.55)] pointer-events-none"></div>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-archival-creamMuted/70 mb-1">Ճապոնիա</span>
+                        <h3 class="font-serif font-bold text-lg sm:text-xl text-archival-cream">Հիրոհիտո կայսրը</h3>
+                        <div class="gold-divider w-16 my-3"></div>
+                        <span class="text-xs text-archival-gold/80 font-serif tracking-wider">Տոկյո</span>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 3: ՊԱՏԵՐԱԶՄԻ ՊԱՏՃԱՌՆԵՐԸ ԵՒ ԿԵՆՏՐՈՆՆԵՐԸ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-12 py-8 sm:py-10" data-index="2" data-title="ՊԱՏՃԱՌՆԵՐԸ ԵՒ ԿԵՆՏՐՈՆՆԵՐԸ">
+                <div class="mb-6 sm:mb-8 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-gold/80 uppercase">Աշխարհաքաղաքական պատկեր</span>
+                    <h2 class="font-serif font-bold text-xl sm:text-3xl md:text-4xl text-archival-gold mt-1.5 tracking-wide">
+                        ՊԱՏԵՐԱԶՄԻ ՊԱՏՃԱՌՆԵՐԸ ԵՒ ԿԵՆՏՐՈՆՆԵՐԸ
+                    </h2>
+                    <div class="gold-divider w-48 mx-auto mt-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl w-full mx-auto">
+                    <!-- Կենտրոնները -->
+                    <div class="archival-card rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-archival-gold/15 border border-archival-gold/40 flex items-center justify-center text-archival-gold">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif font-bold text-xl sm:text-2xl text-archival-gold">Կենտրոնները</h3>
+                            </div>
+                            <div class="gold-divider-left mb-5"></div>
+
+                            <ul class="space-y-4 text-sm sm:text-base text-archival-cream">
+                                <li class="flex items-start gap-3 p-3 rounded-lg bg-archival-dark/60 border border-archival-gold/15">
+                                    <span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-archival-gold shrink-0"></span>
+                                    <span>Կապիտալիստական Աշխարհի Կենտրոններ</span>
+                                </li>
+                                <li class="flex items-start gap-3 p-3 rounded-lg bg-archival-dark/60 border border-archival-crimson/35">
+                                    <span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-archival-crimsonLight shrink-0"></span>
+                                    <span>Հռոմ-Բեռլին-Տոկյո առանցքի երկրները</span>
+                                </li>
+                                <li class="flex items-start gap-3 p-3 rounded-lg bg-archival-dark/60 border border-archival-gold/25">
+                                    <span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-archival-cream shrink-0"></span>
+                                    <span>ԽՍՀՄ</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Պատճառները -->
+                    <div class="archival-card rounded-xl p-6 sm:p-7 flex flex-col justify-center border-archival-crimson/35">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-archival-crimson/20 border border-archival-crimsonLight/45 flex items-center justify-center text-archival-crimsonLight">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M12 9v4M12 17h.01"/>
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif font-bold text-xl sm:text-2xl text-archival-crimsonLight">Պատճառները</h3>
+                        </div>
+                        <div class="gold-divider-left mb-5"></div>
+
+                        <blockquote class="relative pl-5 border-l-2 border-archival-crimsonLight font-serif text-base sm:text-lg leading-relaxed text-archival-cream/95">
+                            Պատճառներից ամենագլխավորը գաղափարական հակասությունն է՝ մեկը Նացիզմով է տառապում, մեկը Կոմունիզմով, մյուսը Կապիտալիզմով
+                        </blockquote>
+
+                        <div class="mt-7 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-serif bg-archival-crimson/20 border border-archival-crimsonLight/40 text-archival-cream">Նացիզմ</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-serif bg-archival-dark border border-archival-gold/30 text-archival-cream">Կոմունիզմ</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-serif bg-archival-gold/15 border border-archival-gold/40 text-archival-goldLight">Կապիտալիզմ</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 4: ԱՇԽԱՐՀԱՄԱՐՏԻ ՍԿԻԶԲԸ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-10 py-6 sm:py-8" data-index="3" data-title="ԱՇԽԱՐՀԱՄԱՐՏԻ ՍԿԻԶԲԸ">
+                <div class="mb-4 sm:mb-5 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-crimsonLight uppercase">1939 – 1940</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-archival-gold mt-1 tracking-wide">ԱՇԽԱՐՀԱՄԱՐՏԻ ՍԿԻԶԲԸ</h2>
+                    <div class="gold-divider w-40 mx-auto mt-2.5"></div>
+                </div>
+
+                <!-- Main Narrative Block -->
+                <div class="archival-card rounded-xl p-5 sm:p-6 mb-4 sm:mb-5 max-w-5xl w-full mx-auto border-l-4 border-l-archival-crimsonLight">
+                    <p class="text-xs sm:text-sm md:text-[15px] leading-relaxed text-archival-cream/95 text-justify sm:text-left">
+                        Սեպտեմբերի մեկին Գերմանիան մտավ Լեհաստան և մի ամսում այն նվաճեց, իսկ Խորհրդային Զորքերը գրավեցին Լեհաստանի Արևելյան հատվածը։ Լեհաստանը դադարեց գոյություն ունենալուց։ Սկսվեց տարօրինակ պատերազմը։ Գերմանիան օգտվելով իրավիճակից նվաճեց Նիդեռլանդները և Բելգիան, որի տարածքով նվաճեց Ֆրանսիայի ⅔ մասը։ Անձնատվությունը եղավ 1940 թ․ հունիսի 22-ին։ Իսկ մնացած մասում ստեղծվեց խամաճիկային կառավարություն։ Սակայն Շառլ դը Գոլի գլխավորությամբ պայքար ծավալվեց ընդդեմ զավթիչների։ Գերմանիան մինչև պատերազմի վերջ ռմբակոծում էր Անգլիան, ինչպես նաև նվաճեց Եվրոպայի մեծ մասը։
+                    </p>
+                </div>
+
+                <!-- Three Highlight Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5 max-w-5xl w-full mx-auto">
+                    <div class="archival-card rounded-xl p-4 sm:p-5">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2 h-2 rounded-full bg-archival-gold"></span>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-gold">Իտալիան</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed text-archival-creamMuted">
+                            Սկսեց հարձակվել Հարավային Բալկանների վրա, որոնք հաջողվեցին
+                        </p>
+                    </div>
+
+                    <div class="archival-card rounded-xl p-4 sm:p-5">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2 h-2 rounded-full bg-archival-crimsonLight"></span>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-crimsonLight">ԽՍՀՄ</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed text-archival-creamMuted">
+                            ԽՍՀՄ հարձակվեց Ֆինլադիայի վրա։ ԽՍՀՄ-ին ճանաչեցին ագրեսոր և հանեցին Ազգերի Լիգայից
+                        </p>
+                    </div>
+
+                    <div class="archival-card rounded-xl p-4 sm:p-5 border-archival-gold/35">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2 h-2 rounded-full bg-archival-cream"></span>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-cream">Գերմանիան</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed text-archival-creamMuted">
+                            Եվրոպական արշավանքի գլխավոր նախաձեռնողը՝ Լեհաստանից մինչև Ֆրանսիա և Անգլիայի ռմբակոծություն։
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 5: ՀԱՅՐԵՆԱԿԱՆ ՄԵԾ ՊԱՏԵՐԱԶՄ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-12 py-8 sm:py-10" data-index="4" data-title="ՀԱՅՐԵՆԱԿԱՆ ՄԵԾ ՊԱՏԵՐԱԶՄ">
+                <div class="mb-6 sm:mb-7 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-gold/80 uppercase">1941 – 1945</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-archival-gold mt-1 tracking-wide">ՀԱՅՐԵՆԱԿԱՆ ՄԵԾ ՊԱՏԵՐԱԶՄ</h2>
+                    <div class="gold-divider w-48 mx-auto mt-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 max-w-5xl w-full mx-auto">
+                    <!-- Պարտություն -->
+                    <div class="archival-card rounded-xl p-5 sm:p-7 border-archival-crimson/50 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-serif font-bold text-xl sm:text-2xl text-archival-crimsonLight">Պարտություն</h3>
+                                <span class="px-2.5 py-0.5 rounded bg-archival-crimson/25 border border-archival-crimsonLight/40 text-xs font-serif text-archival-cream">1941</span>
+                            </div>
+                            <div class="gold-divider-left mb-4"></div>
+                            <p class="text-sm sm:text-[15px] leading-relaxed text-archival-cream/95">
+                                Հիտլեռը ստեղծեց բարբարոս պլան, որով Գերմանիան կներխուժի ԽՍՀՄ 5.5 մլն կռվող ուժով ընդդեմ 2.9 մլն-ի։ 1941 թ․ Գերմանիան ներծուժեց ԽՍՀՄ, մինչ դեռ ԽՍՀՄ հաշվարկներով 1942 թ․ Գերմանիան նոր պետք էր ներխուժեր։
+                            </p>
+                        </div>
+
+                        <!-- Force comparison bar chart -->
+                        <div class="mt-6 pt-4 border-t border-archival-gold/15 space-y-3">
+                            <div class="text-xs font-serif text-archival-creamMuted tracking-wider">Ուժերի հարաբերակցությունը</div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-archival-cream">Գերմանիա</span>
+                                    <span class="font-serif font-bold text-archival-crimsonLight">5.5 մլն</span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-archival-dark overflow-hidden border border-archival-crimson/30">
+                                    <div class="h-full bg-gradient-to-r from-archival-crimson to-archival-crimsonLight rounded-full" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-archival-cream">ԽՍՀՄ</span>
+                                    <span class="font-serif font-bold text-archival-goldLight">2.9 մլն</span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-archival-dark overflow-hidden border border-archival-gold/30">
+                                    <div class="h-full bg-gradient-to-r from-archival-gold/70 to-archival-goldLight rounded-full" style="width: 52.7%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Հաղթանակ -->
+                    <div class="archival-card rounded-xl p-5 sm:p-7 border-archival-gold/50 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-serif font-bold text-xl sm:text-2xl text-archival-gold">Հաղթանակ</h3>
+                                <span class="px-2.5 py-0.5 rounded bg-archival-gold/20 border border-archival-gold/50 text-xs font-serif text-archival-goldLight">1945</span>
+                            </div>
+                            <div class="gold-divider-left mb-4"></div>
+                            <p class="text-sm sm:text-[15px] leading-relaxed text-archival-cream/95">
+                                Ստալինգրադը և Կուրսկը համարվեցին ներշնչանքի աղբյուր ԽՍՀՄ զինվորների համար: 1944 թ․ ԽՍՀՄ ազատագրեց իր բուն տարածքը, իսկ 1945թ․ մտավ Գերմանիա, իսկ մայիսի 9-ին ԽՍՀՄ-ում հայտարարվեց հաղթանակի օր։
+                            </p>
+                        </div>
+
+                        <!-- Key milestones strip -->
+                        <div class="mt-6 pt-4 border-t border-archival-gold/15 grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2.5 rounded-lg bg-archival-dark/70 border border-archival-gold/20">
+                                <div class="font-serif font-bold text-sm text-archival-gold">1943</div>
+                                <div class="text-[10px] sm:text-xs text-archival-creamMuted mt-0.5">Ստալինգրադ / Կուրսկ</div>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-archival-dark/70 border border-archival-gold/20">
+                                <div class="font-serif font-bold text-sm text-archival-gold">1944</div>
+                                <div class="text-[10px] sm:text-xs text-archival-creamMuted mt-0.5">Ազատագրում</div>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-archival-gold/15 border border-archival-gold/45">
+                                <div class="font-serif font-bold text-sm text-archival-goldLight">Մայիսի 9</div>
+                                <div class="text-[10px] sm:text-xs text-archival-cream mt-0.5">Հաղթանակի օր</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 6: ՀԱԿԱՀԻՏԼԵՐՅԱՆ ՄԻՈՒԹՅՈՒՆ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-12 py-8 sm:py-10" data-index="5" data-title="ՀԱԿԱՀԻՏԼԵՐՅԱՆ ՄԻՈՒԹՅՈՒՆ">
+                <div class="mb-5 sm:mb-7 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-gold/80 uppercase">Մեծ Եռյակ և Դաշնակիցներ</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-archival-gold mt-1 tracking-wide">ՀԱԿԱՀԻՏԼԵՐՅԱՆ ՄԻՈՒԹՅՈՒՆ</h2>
+                    <div class="gold-divider w-48 mx-auto mt-3"></div>
+                </div>
+
+                <!-- Big Three Badges + 26 Members -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6 max-w-4xl mx-auto">
+                    <div class="px-4 py-2 rounded-lg bg-archival-dark/80 border border-archival-gold/35 font-serif text-sm sm:text-base text-archival-cream">
+                        Իոսիֆ Ստալին
+                    </div>
+                    <div class="px-4 py-2 rounded-lg bg-archival-dark/80 border border-archival-gold/35 font-serif text-sm sm:text-base text-archival-cream">
+                        Ռուզվելտ
+                    </div>
+                    <div class="px-4 py-2 rounded-lg bg-archival-dark/80 border border-archival-gold/35 font-serif text-sm sm:text-base text-archival-cream">
+                        Չերչիլ
+                    </div>
+                    <div class="px-4 py-2 rounded-full bg-archival-gold/20 border border-archival-gold/60 font-serif font-bold text-xs sm:text-sm text-archival-goldLight tracking-wider">
+                        26 ԱՆԴԱՄ
+                    </div>
+                </div>
+
+                <!-- Narrative Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl w-full mx-auto">
+                    <div class="archival-card rounded-xl p-5 sm:p-6">
+                        <p class="text-sm sm:text-[15px] leading-relaxed text-archival-cream/95">
+                            Իոսիֆ Ստալինը, Ռուզվելտը և Չերչիլը իրենց գաղափարական հակասությունները մի կողմ դնելով, ջանում էին Հակահիտլերյան միություն ստեղծել, և դա հաջողվեց։ Սկզբում Ռուզվելտը դեմ էր կռվել, սակայն ամեն ինչ փոխվեց երբ Ճապոնիան ռմբակոծեց ԱՄՆ Պիրլ Հարբոր ռազմակայանը, որոնք բաղկացած էին 26 անդամներից և մեծ եռյակից։
+                        </p>
+                    </div>
+
+                    <div class="archival-card rounded-xl p-5 sm:p-6 flex flex-col justify-between border-archival-gold/40">
+                        <p class="text-sm sm:text-[15px] leading-relaxed text-archival-cream/95">
+                            Ունեցան հանդիպումներ Յալթայում և Պոտսդամում, որտեղ նրանք որոշեցին հաղթանակից հետո կատարվող քայլերը, սակայն ԽՍՀՄ պետք էր յուրացնել ավարտը
+                        </p>
+                        <div class="mt-5 flex items-center gap-3 pt-4 border-t border-archival-gold/15">
+                            <span class="px-3 py-1 rounded bg-archival-dark border border-archival-gold/30 font-serif text-xs text-archival-gold">Յալթա</span>
+                            <span class="text-archival-gold/50">•</span>
+                            <span class="px-3 py-1 rounded bg-archival-dark border border-archival-gold/30 font-serif text-xs text-archival-gold">Պոտսդամ</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 7: ՊԱՏԵՐԱԶՄԻ ԱՎԱՐՏԸ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-12 py-8 sm:py-10" data-index="6" data-title="ՊԱՏԵՐԱԶՄԻ ԱՎԱՐՏԸ">
+                <div class="mb-6 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-crimsonLight uppercase">Խաղաղօվկիանոսյան ճակատ</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-archival-gold mt-1 tracking-wide">ՊԱՏԵՐԱԶՄԻ ԱՎԱՐՏԸ</h2>
+                    <div class="gold-divider w-40 mx-auto mt-3"></div>
+                </div>
+
+                <div class="max-w-4xl w-full mx-auto space-y-6">
+                    <!-- Main Narrative -->
+                    <div class="archival-card rounded-xl p-6 sm:p-8 border-l-4 border-l-archival-gold">
+                        <p class="text-sm sm:text-base md:text-lg leading-relaxed text-archival-cream/95">
+                            Գերմանիային հաղթելուց հետո, ԽՍՀՄ իր ուժերը ուղղեց դեպի Սախալինի կղզի և Չինաստան, որտեղ ջախջախեցին Ճապոնական բանակին, իսկ ԱՄՆ Հիրոսիման և Նագասակիյի վրա օգտագործեց միջուկային զենք։ Զոհվեց ավելի քան 170000 խաղաղ բնակիչ։ Սեպտեմբերի 2, 1945 թ․ Ճապոնիան ստորագրեց անվերապահ անձնատվության փաստաթուղթը և պատերազմը համարվեց ավարտված։
+                        </p>
+                    </div>
+
+                    <!-- Dramatic Stat Callouts -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="archival-card rounded-xl p-5 flex items-center gap-4 border-archival-crimson/45">
+                            <div class="w-12 h-12 rounded-lg bg-archival-crimson/20 border border-archival-crimsonLight/40 flex items-center justify-center shrink-0 text-archival-crimsonLight">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M12 8v4M12 16h.01"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-serif font-bold text-2xl sm:text-3xl text-archival-crimsonLight">170,000+</div>
+                                <div class="text-xs sm:text-sm text-archival-creamMuted">Զոհված խաղաղ բնակիչ</div>
+                            </div>
+                        </div>
+
+                        <div class="archival-card rounded-xl p-5 flex items-center gap-4 border-archival-gold/50">
+                            <div class="w-12 h-12 rounded-lg bg-archival-gold/15 border border-archival-gold/45 flex items-center justify-center shrink-0 text-archival-gold">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-serif font-bold text-xl sm:text-2xl text-archival-gold">Սեպտեմբերի 2, 1945</div>
+                                <div class="text-xs sm:text-sm text-archival-creamMuted">Անվերապահ անձնատվություն</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 8: ՀԵՏԵՒԱՆՔՆԵՐԸ ==================== -->
+            <section class="slide flex flex-col justify-center px-6 sm:px-12 py-8 sm:py-10" data-index="7" data-title="ՀԵՏԵՒԱՆՔՆԵՐԸ">
+                <div class="mb-6 sm:mb-8 text-center">
+                    <span class="text-xs font-serif tracking-[0.22em] text-archival-gold/80 uppercase">Ամփոփում</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-4xl text-archival-gold mt-1.5 tracking-wide">ՀԵՏԵՒԱՆՔՆԵՐԸ</h2>
+                    <div class="gold-divider w-40 mx-auto mt-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-4xl w-full mx-auto">
+                    <!-- Card 1 -->
+                    <div class="archival-card rounded-xl p-6 flex items-start gap-4 border-archival-crimson/40">
+                        <div class="w-11 h-11 rounded-lg bg-archival-crimson/20 border border-archival-crimsonLight/40 flex items-center justify-center shrink-0 font-serif font-bold text-lg text-archival-crimsonLight">
+                            01
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-cream leading-snug">
+                                Զոհվեց ավելի քան 65 մլն․ մարդ, իսկ 110 մլն․ մարդ։
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="archival-card rounded-xl p-6 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-lg bg-archival-gold/15 border border-archival-gold/40 flex items-center justify-center shrink-0 font-serif font-bold text-lg text-archival-gold">
+                            02
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-cream leading-snug">
+                                Եղավ սննդի պակաս, նյութական վնաս։
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="archival-card rounded-xl p-6 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-lg bg-archival-crimson/20 border border-archival-crimsonLight/40 flex items-center justify-center shrink-0 font-serif font-bold text-lg text-archival-crimsonLight">
+                            03
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-cream leading-snug">
+                                Ստեղծվեց միջուկային զենքը։
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="archival-card rounded-xl p-6 flex items-start gap-4 border-archival-gold/40">
+                        <div class="w-11 h-11 rounded-lg bg-archival-gold/15 border border-archival-gold/40 flex items-center justify-center shrink-0 font-serif font-bold text-lg text-archival-gold">
+                            04
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-archival-cream leading-snug">
+                                Ստեղծվեց ՄԱԿ-ը։
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 9: CLOSING SLIDE ==================== -->
+            <section class="slide flex flex-col items-center justify-center text-center px-6 sm:px-12 py-10" data-index="8" data-title="ՇՆՈՐՀԱԿԱԼՈԻԹՅՈՒՆ">
+                <svg class="absolute w-64 h-64 sm:w-96 sm:h-96 text-archival-gold opacity-[0.06] pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
+                    <circle cx="100" cy="100" r="85"/>
+                    <circle cx="100" cy="100" r="60" stroke-dasharray="3 5"/>
+                </svg>
+
+                <div class="relative z-10">
+                    <span class="font-serif text-xs sm:text-sm tracking-[0.25em] text-archival-gold/80 uppercase">1939 – 1945</span>
+                    <div class="gold-divider w-36 mx-auto my-5"></div>
+
+                    <h2 class="font-serif font-black text-3xl sm:text-5xl md:text-6xl text-archival-cream tracking-wide drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+                        ՇՆՈՐՀԱԿԱԼՈԻԹՅՈՒՆ
+                    </h2>
+
+                    <div class="gold-divider w-36 mx-auto my-5"></div>
+
+                    <button type="button" onclick="goToSlide(0)"
+                        class="mt-6 inline-flex items-center gap-2.5 px-6 py-2.5 rounded-lg bg-archival-gold/15 hover:bg-archival-gold/25 border border-archival-gold/55 text-archival-goldLight font-serif text-sm sm:text-base tracking-wider transition-all cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                        <span>Վերսկսել</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Controls & Progress Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 bg-archival-dark/85 border-t border-archival-gold/20 backdrop-blur-md">
+        <!-- Thin Progress Bar -->
+        <div class="w-full h-[3px] bg-archival-surface">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-archival-crimsonLight via-archival-gold to-archival-goldLight transition-all duration-500 ease-out" style="width: 11.11%;"></div>
+        </div>
+
+        <div class="flex items-center justify-between px-4 sm:px-8 py-3 max-w-6xl mx-auto">
+            <button id="btn-prev" type="button"
+                class="flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-lg bg-archival-surface hover:bg-archival-surfaceLight border border-archival-gold/30 hover:border-archival-gold/70 text-archival-cream text-xs sm:text-sm font-serif transition-all disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                <svg class="w-4 h-4 text-archival-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M11 19l-7-7 7-7"/>
+                </svg>
+                <span class="hidden sm:inline">Նախորդ</span>
+            </button>
+
+            <div class="flex items-center gap-3">
+                <span id="slide-counter" class="font-serif text-sm sm:text-base tracking-widest text-archival-gold">1 / 9</span>
+            </div>
+
+            <button id="btn-next" type="button"
+                class="flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-lg bg-archival-gold/15 hover:bg-archival-gold/25 border border-archival-gold/50 hover:border-archival-gold text-archival-goldLight text-xs sm:text-sm font-serif transition-all disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                <span class="hidden sm:inline">Հաջորդ</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Slide Overview / Thumbnail Grid Drawer -->
+    <div id="overview-drawer" class="hidden-drawer fixed inset-0 z-50 bg-archival-dark/95 backdrop-blur-lg flex flex-col p-6 sm:p-10">
+        <div class="flex items-center justify-between max-w-6xl w-full mx-auto mb-6">
+            <div>
+                <span class="text-xs font-serif tracking-[0.2em] text-archival-gold/80 uppercase">Բովանդակություն</span>
+                <h3 class="font-serif font-bold text-xl sm:text-2xl text-archival-cream">Սլայդների ցանկ (1–9)</h3>
+            </div>
+            <button id="btn-close-overview" type="button"
+                class="p-2 rounded-lg bg-archival-surface hover:bg-archival-surfaceLight border border-archival-gold/30 text-archival-cream transition-all cursor-pointer" title="Փակել (Esc)">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-6xl w-full mx-auto overflow-y-auto pb-6">
+            <!-- Populated dynamically by JS -->
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            const totalSlides = slides.length;
+            const prevBtn = document.getElementById('btn-prev');
+            const nextBtn = document.getElementById('btn-next');
+            const counter = document.getElementById('slide-counter');
+            const progressBar = document.getElementById('progress-bar');
+            const overviewDrawer = document.getElementById('overview-drawer');
+            const overviewBtn = document.getElementById('btn-overview');
+            const closeOverviewBtn = document.getElementById('btn-close-overview');
+            const overviewGrid = document.getElementById('overview-grid');
+
+            let currentIndex = 0;
+
+            /**
+             * Build the thumbnail overview grid dynamically from slides
+             */
+            function buildOverview() {
+                overviewGrid.innerHTML = '';
+                slides.forEach((slide, idx) => {
+                    const title = slide.getAttribute('data-title') || `Սլայդ ${idx + 1}`;
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = `archival-card text-left rounded-xl p-5 flex flex-col justify-between min-h-[110px] cursor-pointer ${
+                        idx === currentIndex ? 'border-archival-gold ring-1 ring-archival-gold/50' : ''
+                    }`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between w-full mb-3">
+                            <span class="px-2 py-0.5 rounded bg-archival-dark border border-archival-gold/30 font-serif text-xs text-archival-gold">${idx + 1}</span>
+                            ${idx === currentIndex ? '<span class="w-2 h-2 rounded-full bg-archival-gold"></span>' : ''}
+                        </div>
+                        <div class="font-serif font-bold text-sm sm:text-base text-archival-cream leading-snug">${title}</div>
+                    `;
+                    card.addEventListener('click', () => {
+                        goToSlide(idx);
+                        toggleOverview(false);
+                    });
+                    overviewGrid.appendChild(card);
+                });
+            }
+
+            /**
+             * Update active slide, counter, progress bar, and button states
+             */
+            function updateUI() {
+                slides.forEach((slide, idx) => {
+                    slide.classList.toggle('active', idx === currentIndex);
+                    if (idx === currentIndex) {
+                        slide.scrollTop = 0;
+                    }
+                });
+
+                counter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+                progressBar.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === totalSlides - 1;
+            }
+
+            /**
+             * Navigate to a specific slide index
+             */
+            window.goToSlide = function (index) {
+                if (index < 0 || index >= totalSlides) return;
+                currentIndex = index;
+                updateUI();
+            };
+
+            function nextSlide() {
+                if (currentIndex < totalSlides - 1) {
+                    currentIndex++;
+                    updateUI();
+                }
+            }
+
+            function prevSlide() {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    updateUI();
+                }
+            }
+
+            /**
+             * Show or hide the slide overview drawer
+             */
+            function toggleOverview(forceState) {
+                const isHidden = overviewDrawer.classList.contains('hidden-drawer');
+                const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+                if (shouldShow) {
+                    buildOverview();
+                    overviewDrawer.classList.remove('hidden-drawer');
+                } else {
+                    overviewDrawer.classList.add('hidden-drawer');
+                }
+            }
+
+            // Button event listeners
+            prevBtn.addEventListener('click', prevSlide);
+            nextBtn.addEventListener('click', nextSlide);
+            overviewBtn.addEventListener('click', () => toggleOverview(true));
+            closeOverviewBtn.addEventListener('click', () => toggleOverview(false));
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    toggleOverview(false);
+                    return;
+                }
+                if (!overviewDrawer.classList.contains('hidden-drawer')) return;
+
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    prevSlide();
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    goToSlide(0);
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                } else if (e.key.toLowerCase() === 'g') {
+                    toggleOverview();
+                }
+            });
+
+            // Touch swipe support for mobile/tablet
+            let touchStartX = 0;
+            let touchEndX = 0;
+            const stage = document.getElementById('stage');
+
+            stage.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            stage.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 55) {
+                    if (diff > 0) nextSlide();
+                    else prevSlide();
+                }
+            }, { passive: true });
+
+            // Initialize presentation
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
